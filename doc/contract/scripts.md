@@ -15,7 +15,7 @@ This document describes all available scripts in the `postchain-eif-contracts` p
 ## Validator Deployment Scripts
 
 - **deploy:validator**: Deploys a Validator contract or a ManagedValidator contract depending on the parameters
-- **deploy:directoryValidator**: Deploys the DirectoryChainValidator contract
+- **deploy:directoryValidator**: Deploys the DirectoryChainValidator contract with a required comma-separated initial validator set
 - **deploy:anchoring**: Deploys a ManagedValidator contract and an Anchoring contract for the chain specified by the blockchain RID
 - **inspect:validator**: Inspects the deployed Validator contract
 - **inspect:managedValidator**: Inspects the deployed ManagedValidator contract
@@ -33,8 +33,8 @@ This document describes all available scripts in the `postchain-eif-contracts` p
 - **upgrade:bridge:v4-offset**: Upgrades the existing TokenBridgeV3 contract to TokenBridgeV4 with a new withdraw time offset
 - **setBlockchainRid:bridge**: Sets the blockchain RID for a TokenBridge contract
 - **finalizeBlockchainRid:bridge**: Finalizes the blockchain RID for a TokenBridge contract
-- **allowToken:bridge**: Configures token allowance on a TokenBridge contract
-- **approveToken:bridge**: Approves token spending by the TokenBridge contract
+- **allowToken:[redacted] Configures token allowance on a TokenBridge contract
+- **approveToken:[redacted] Approves token spending by the TokenBridge contract
 - **inspect:bridge**: Inspects the deployed TokenBridge contract
 - **inspect:chromiabridge**: Inspects the deployed ChromiaTokenBridge contract
 - **pause:bridge**: Pauses the TokenBridge contract
@@ -54,7 +54,7 @@ This document describes all available scripts in the `postchain-eif-contracts` p
 - **inspect:nftbridge**: Inspects the deployed NFTBridge contract
 - **setBlockchainRid:nftbridge**: Sets the blockchain RID for a NFTBridge contract
 - **finalizeBlockchainRid:nftbridge**: Finalizes the blockchain RID for a NFTBridge contract
-- **allowToken:nftbridge**: Configures NFT contract allowance on a NFTBridge contract
+- **allowToken:[redacted] Configures NFT contract allowance on a NFTBridge contract
 
 
 ## Transaction Submitter Scripts

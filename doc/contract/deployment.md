@@ -55,7 +55,7 @@ $ yarn deploy:validator --network sepolia --verify --directory-validator {DIRECT
 For directory chain validator (if you have deployed your own Chromia network):
 
 ```sh
-$ yarn deploy:directoryValidator --network sepolia --verify --blockchain-rid {DIRECTORY_CHAIN_RID}
+$ yarn deploy:directoryValidator --network sepolia --verify --blockchain-rid {DIRECTORY_CHAIN_RID} --validators "{INITIAL_VALIDATOR_1},{INITIAL_VALIDATOR_2}"
 ```
 
 Note: If you want to inspect the validator contract, you can use the following commands:
@@ -118,7 +118,7 @@ $ yarn setBlockchainRid:bridge --network sepolia --address {BRIDGE_CONTRACT_ADDR
 
 Then allow a token to be bridged on the bridge contract:
 ```sh
-$ yarn allowToken:bridge --network sepolia --bridge-address {BRIDGE_CONTRACT_ADDRESS} --token-address {TOKEN_CONTRACT_ADDRESS}
+$ yarn allowToken:[redacted] --network sepolia --bridge-address {BRIDGE_CONTRACT_ADDRESS} --token-address {TOKEN_CONTRACT_ADDRESS}
 ```
 
 # Configuring NFT Bridge
@@ -131,7 +131,7 @@ $ yarn setBlockchainRid:nftbridge --network sepolia --address {BRIDGE_CONTRACT_A
 
 Then allow a token to be bridged on the bridge contract:
 ```sh
-$ yarn allowToken:bridge --network sepolia --bridge-address {BRIDGE_CONTRACT_ADDRESS} --token-address {TOKEN_CONTRACT_ADDRESS} --protocol-id {1155/721}
+$ yarn allowToken:[redacted] --network sepolia --bridge-address {BRIDGE_CONTRACT_ADDRESS} --token-address {TOKEN_CONTRACT_ADDRESS} --protocol-id {1155/721}
 ```
 
 # Transfer Chromia Bridge Ownership
