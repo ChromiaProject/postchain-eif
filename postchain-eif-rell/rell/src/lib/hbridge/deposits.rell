@@ -4,13 +4,14 @@ entity erc20_deposit {
     network_id: integer;
     from_smart_contract: boolean;
     index recipient_id: byte_array;
-    token: erc20.erc20_asset;
+    token: [redacted];
     amount: big_integer;
     mutable state: deposit_state;
     mutable last_updated: timestamp;
     index evm_tx_hash: byte_array;
     evm_log_index: big_integer = 0L;
     index evm_tx_hash, evm_log_index;
+    bridge_address: byte_array = x"";
 }
 
 struct erc20_deposit_info {
@@ -74,7 +75,7 @@ struct deposit_filter {
     /** EVM network ID. If null, all networks are considered. */
     network_id: integer? = null;
     /** EVM token address. If null, all token addresses are considered. */
-    token_address: byte_array? = null;
+    token_address: [redacted] = null;
     /** Recipient account ID. If null, all recipient_id values are considered. */
     recipient_id: byte_array? = null;
     /** The state of the deposit. If null, all states are considered. */
@@ -148,7 +149,7 @@ struct bounced_deposit_filter {
     /** EVM network ID. If null, all networks are considered. */
     network_id: integer? = null;
     /** EVM token address. If null, all token addresses are considered. */
-    token_address: byte_array? = null;
+    token_address: [redacted] = null;
     /** EVM sender address. If null, all sender addresses are considered. */
     sender_address: byte_array? = null;
     /** EVM transaction hash. If null, all transactions are considered. */

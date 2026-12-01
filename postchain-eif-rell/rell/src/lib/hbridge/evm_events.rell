@@ -13,7 +13,7 @@ function create_link_account_id_event(event: messaging.event_data) = link_accoun
 struct deposited_erc20_event {
     bridge_address: byte_array;
     sender: byte_array;
-    token_address: byte_array;
+    token_address: [redacted];
     amount: big_integer;
     recipient_id: byte_array;
     evm_tx_hash: byte_array;
@@ -23,7 +23,7 @@ struct deposited_erc20_event {
 function create_deposited_erc20_event(event: messaging.event_data) = deposited_erc20_event(
     bridge_address = event.contract_address,
     sender = byte_array.from_gtv(event.indexed_values[0]),
-    token_address = byte_array.from_gtv(event.indexed_values[1]),
+    token_address = [redacted]]),
     amount = big_integer.from_gtv(event.non_indexed_values[0]),
     recipient_id = byte_array.from_gtv(event.non_indexed_values[1]),
     evm_tx_hash = event.tnx_hash,
@@ -94,7 +94,7 @@ function process_deposit_erc20_event(network_id: integer, event: deposited_erc20
     var recipient_id = event.recipient_id;
     val deposit_from_smart_contract = recipient_id != zero_recipient_id;
 
-    val erc20_asset = erc20.erc20_asset @? { network_id, .token_address == event.token_address };
+    val erc20_asset = erc20.erc20_asset @? { network_id, .token_address == [redacted] };
     if (erc20_asset == null) {
         log("Deposit event bounced: ERC20 token %s not found on network %s".format(event.token_address, network_id));
         bounce_deposit_event(network_id, event, "Token not registered");
@@ -186,6 +186,7 @@ function process_deposit_erc20_event(network_id: integer, event: deposited_erc20
             last_updated = op_context.last_block_time,
             evm_tx_hash = event.evm_tx_hash,
             evm_log_index = event.evm_log_index,
+            bridge_address = event.bridge_address,
         );
 
         val creation = ft4.transfer_strategy.pool_assets_with_rules(
@@ -200,7 +201,7 @@ function process_deposit_erc20_event(network_id: integer, event: deposited_erc20
         create pending_erc20_deposit(deposit, creation);
 
     } else {
-        if (deposit_check_access_list(ft4_account.id)) {
+        if (deposit_check_access_list(ft4_account.id) ?: true) {
             val deposit = create erc20_deposit(
                 sender_address = event.sender,
                 network_id,
@@ -212,6 +213,7 @@ function process_deposit_erc20_event(network_id: integer, event: deposited_erc20
                 last_updated = op_context.last_block_time,
                 evm_tx_hash = event.evm_tx_hash,
                 evm_log_index = event.evm_log_index,
+                bridge_address = event.bridge_address,
             );
             create erc20_completed_deposit_transaction(deposit);
 
@@ -245,7 +247,7 @@ function process_withdrawal_to_postchain_event(network_id: integer, event: withd
 
 // return deposit if we cannot credit it to the account
 function bounce_deposit_event(network_id: integer, event: deposited_erc20_event, reason: text) {
-    val withdrawal = emit_withdrawal_event(network_id, event.token_address, event.sender, event.amount);
+    val withdrawal = emit_withdrawal_event(network_id, event.token_address, event.sender, event.amount, event.bridge_address);
     create bounced_erc20_deposit(
         erc20_withdrawal = withdrawal,
         sender_address = event.sender,
