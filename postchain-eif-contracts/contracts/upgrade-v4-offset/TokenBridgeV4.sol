@@ -76,27 +76,27 @@ contract TokenBridgeV4 is Initializable, PausableUpgradeable, Ownable2StepUpgrad
     event LinkAccountID(address indexed sender, bytes32 accountID, bool isContract);
 
     modifier isAllowToken(IERC20 token) {
-        require(_allowedToken[token], "TokenBridge: not allow token");
+        require(_allowedToken[token], "TokenBridge: [redacted] allow token");
         _;
     }
 
     modifier whenMassExit() {
-        require(isMassExit, "TokenBridge: mass exit was not triggered yet");
+        require(isMassExit, "TokenBridge: [redacted] exit was not triggered yet");
         _;
     }
 
     modifier whenNotMassExit() {
-        require(!isMassExit, "TokenBridge: action is not allowed during mass exit");
+        require(!isMassExit, "TokenBridge: [redacted] is not allowed during mass exit");
         _;
     }
 
     modifier onlyValidator() {
-        require(validator.isValidator(msg.sender), "TokenBridge: sender is not a validator.");
+        require(validator.isValidator(msg.sender), "TokenBridge: [redacted] is not a validator.");
         _;
     }
 
     function initialize(IValidator _validator, uint256 _withdrawTimeOffset) public initializer {
-        require(address(_validator) != address(0), "TokenBridge: validator address is invalid");
+        require(address(_validator) != address(0), "TokenBridge: [redacted] address is invalid");
         __Ownable_init(msg.sender);
         __Pausable_init();
         __ReentrancyGuard_init();
@@ -119,28 +119,28 @@ contract TokenBridgeV4 is Initializable, PausableUpgradeable, Ownable2StepUpgrad
      * @custom:oz-upgrades-validate-as-initializer
      */
     function initializeV4(uint256 _withdrawTimeOffset) public reinitializer(4) {
-        require(version == 3, "TokenBridgeV4: not initialized as version 3");
-        require(_withdrawTimeOffset > 0, "TokenBridgeV4: withdraw time offset must be greater than 0");
+        require(version == 3, "TokenBridgeV4: [redacted] initialized as version 3");
+        require(_withdrawTimeOffset > 0, "TokenBridgeV4: [redacted] time offset must be greater than 0");
         withdrawTimeOffset = _withdrawTimeOffset;
         version = 4;
         emit InitializeV4(_withdrawTimeOffset);
     }
 
     function renounceOwnership() public override view onlyOwner {
-        revert("TokenBridge: renounce ownership is not allowed");
+        revert("TokenBridge: [redacted] ownership is not allowed");
     }
 
     function setBlockchainRid(bytes32 rid) public onlyOwner {
-        require(!isBlockchainRidFinalized, "TokenBridge: blockchain rid has been finalized");
-        require(rid != bytes32(0), "TokenBridge: blockchain rid is invalid");
+        require(!isBlockchainRidFinalized, "TokenBridge: [redacted] rid has been finalized");
+        require(rid != bytes32(0), "TokenBridge: [redacted] rid is invalid");
         blockchainRid = rid;
         emit SetBlockchainRid(rid);
     }
 
     // Function to finalize blockchain RID
     function finalizeBlockchainRid() public onlyOwner {
-        require(!isBlockchainRidFinalized, "TokenBridge: blockchain rid has been already finalized");
-        require(blockchainRid != bytes32(0), "TokenBridge: blockchain rid is not set");
+        require(!isBlockchainRidFinalized, "TokenBridge: [redacted] rid has been already finalized");
+        require(blockchainRid != bytes32(0), "TokenBridge: [redacted] rid is not set");
         isBlockchainRidFinalized = true;
         emit BlockchainRidFinalized(blockchainRid);
     }
@@ -154,23 +154,23 @@ contract TokenBridgeV4 is Initializable, PausableUpgradeable, Ownable2StepUpgrad
     }
 
     function allowToken(IERC20 token) public onlyOwner {
-        require(address(token) != address(0), "TokenBridge: token address is invalid");
+        require(address(token) != address(0), "TokenBridge: token [redacted] is invalid");
         _allowedToken[token] = true;
         emit AllowToken(token);
     }
 
     function pendingWithdraw(bytes32 _hash) onlyOwner public {
-        require(_hash != bytes32(0), "TokenBridge: event hash is invalid");
+        require(_hash != bytes32(0), "TokenBridge: [redacted] hash is invalid");
         Withdraw storage wd = _withdraw[_hash];
-        require(wd.status == Status.Withdrawable, "TokenBridge: withdraw request status is not withdrawable");
+        require(wd.status == Status.Withdrawable, "TokenBridge: [redacted] request status is not withdrawable");
         wd.status = Status.Pending;
         emit PendingWithdraw(_hash);
     }
 
     function unpendingWithdraw(bytes32 _hash) public onlyOwner {
-        require(_hash != bytes32(0), "TokenBridge: event hash is invalid");
+        require(_hash != bytes32(0), "TokenBridge: [redacted] hash is invalid");
         Withdraw storage wd = _withdraw[_hash];
-        require(wd.status == Status.Pending, "TokenBridge: withdraw request status is not pending");
+        require(wd.status == Status.Pending, "TokenBridge: [redacted] request status is not pending");
         wd.status = Status.Withdrawable;
         emit UnpendingWithdraw(_hash);
     }
@@ -201,13 +201,19 @@ contract TokenBridgeV4 is Initializable, PausableUpgradeable, Ownable2StepUpgrad
         return addr.code.length > 0;
     }
 
+    function isDelegatedEOA(address addr) internal view returns (bool) {
+        // EIP-7702 delegation designator: 0xef0100 || address (23 bytes). EIP-3541 forbids deploying 0xEF-prefixed code.
+        bytes memory code = addr.code;
+        return code.length == 23 && code[0] == 0xef && code[1] == 0x01 && code[2] == 0x00;
+    }
+
     modifier onlyContract() {
-        require(isContract(msg.sender), "TokenBridge: only contract can call this function");
+        require(isContract(msg.sender), "TokenBridge: [redacted] contract can call this function");
         _;
     }
 
     modifier onlyEOA() {
-        require(!isContract(msg.sender), "TokenBridge: only EOA can call this function");
+        require(!isContract(msg.sender) || isDelegatedEOA(msg.sender), "TokenBridge: [redacted] EOA can call this function");
         _;
     }
 
@@ -224,7 +230,7 @@ contract TokenBridgeV4 is Initializable, PausableUpgradeable, Ownable2StepUpgrad
         onlyContract
         returns (bool)
     {
-        require(accountID != bytes32(0), "TokenBridge: invalid accountID, cannot be zero.");
+        require(accountID != bytes32(0), "TokenBridge: [redacted] accountID, cannot be zero.");
         transferDeposit(token, amount);
         emit DepositedERC20(msg.sender, token, amount, accountID);
         return true;
@@ -260,14 +266,14 @@ contract TokenBridgeV4 is Initializable, PausableUpgradeable, Ownable2StepUpgrad
         address[] memory signers,
         Data.ExtraProofData memory extraProof
     ) internal view returns (uint, bytes32) {
-        require(blockchainRid != bytes32(0), "TokenBridge: blockchain rid is not set");
-        require(_events[eventProof.leaf] == false, "TokenBridge: event hash was already used");
+        require(blockchainRid != bytes32(0), "TokenBridge: [redacted] rid is not set");
+        require(_events[eventProof.leaf] == false, "TokenBridge: [redacted] hash was already used");
 
         require(Hash.hashGtvBytes64Leaf(extraProof.leaf) == extraProof.hashedLeaf, "Postchain: invalid EIF extra data");
         (uint height, bytes32 blockRid) = Postchain.verifyBlockHeader(blockchainRid, blockHeader, extraProof, Postchain.EIF_KEY_MERKLE_HASH);
         bytes32 eventRoot = MerkleProof.bytesToBytes32(extraProof.leaf, 0);
-        if (!validator.isValidSignatures(blockRid, sigs, signers)) revert("TokenBridge: block signature is invalid");
-        if (!MerkleProof.verify(eventProof.merkleProofs, eventProof.leaf, eventProof.position, eventRoot)) revert("TokenBridge: invalid merkle proof");
+        if (!validator.isValidSignatures(blockRid, sigs, signers)) revert("TokenBridge: [redacted] signature is invalid");
+        if (!MerkleProof.verify(eventProof.merkleProofs, eventProof.leaf, eventProof.position, eventRoot)) revert("TokenBridge: [redacted] merkle proof");
 
         return (height, blockRid);
     }
@@ -277,9 +283,9 @@ contract TokenBridgeV4 is Initializable, PausableUpgradeable, Ownable2StepUpgrad
         {
             (IERC20 token, address beneficiary, uint256 amount, uint256 discriminator) = hash.verifyEvent(_event);
             Postchain.verifyDiscriminator(networkId, address(this), discriminator);
-            require(_allowedToken[token], "TokenBridge: not allow token");
-            require(amount > 0, "TokenBridge: invalid amount to make request withdraw");
-            wd.token = token;
+            require(_allowedToken[token], "TokenBridge: [redacted] allow token");
+            require(amount > 0, "TokenBridge: [redacted] amount to make request withdraw");
+            wd.token = [redacted];
             wd.beneficiary = beneficiary;
             wd.amount = amount;
             wd.postchain_height = height;
@@ -294,9 +300,9 @@ contract TokenBridgeV4 is Initializable, PausableUpgradeable, Ownable2StepUpgrad
 
     function withdraw(bytes32 _hash, address payable beneficiary) external whenNotMassExit whenNotPaused nonReentrant {
         Withdraw storage wd = _withdraw[_hash];
-        require(wd.beneficiary == beneficiary, "TokenBridge: no fund for the beneficiary");
-        require(wd.block_time <= block.timestamp, "TokenBridge: not mature enough to withdraw the fund");
-        require(wd.status == Status.Withdrawable, "TokenBridge: fund is pending or was already claimed");
+        require(wd.beneficiary == beneficiary, "TokenBridge: [redacted] fund for the beneficiary");
+        require(wd.block_time <= block.timestamp, "TokenBridge: [redacted] mature enough to withdraw the fund");
+        require(wd.status == Status.Withdrawable, "TokenBridge: [redacted] is pending or was already claimed");
         wd.status = Status.Withdrawn;
         uint value = wd.amount;
         wd.amount = 0;
@@ -315,9 +321,9 @@ contract TokenBridgeV4 is Initializable, PausableUpgradeable, Ownable2StepUpgrad
      */
     function withdrawToPostchain(bytes32 _hash) external whenNotPaused nonReentrant {
         Withdraw storage wd = _withdraw[_hash];
-        require(wd.beneficiary == msg.sender, "TokenBridge: no fund for the beneficiary");
-        require(wd.block_time <= block.timestamp, "TokenBridge: not mature enough to withdraw the fund");
-        require(wd.status == Status.Withdrawable, "TokenBridge: fund is pending or was already claimed");
+        require(wd.beneficiary == msg.sender, "TokenBridge: [redacted] fund for the beneficiary");
+        require(wd.block_time <= block.timestamp, "TokenBridge: [redacted] mature enough to withdraw the fund");
+        require(wd.status == Status.Withdrawable, "TokenBridge: [redacted] is pending or was already claimed");
         wd.status = Status.PostchainWithdrawn;
         uint amount = wd.amount;
         wd.amount = 0;
