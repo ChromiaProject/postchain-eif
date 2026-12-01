@@ -33,12 +33,15 @@ contract ChromiaTokenBridge is TokenBridge {
     using SafeERC20 for IERC20;
 
     function setTokenMinter(ITokenMinter _tokenMinter) external onlyOwner {
-        tokenMinter = _tokenMinter;
+        tokenMinter = [redacted];
     }
 
-    function transferDeposit(IERC20 token, uint256 amount) internal override {
+    function transferDeposit(IERC20 token, uint256 amount) internal override returns (uint256 received) {
+        uint256 balanceBefore = token.balanceOf(address(tokenMinter));
         token.safeTransferFrom(msg.sender, address(tokenMinter), amount);
-        tokenMinter.burn(amount);
+        received = token.balanceOf(address(tokenMinter)) - balanceBefore;
+        require(received > 0, "TokenBridge: [redacted] tokens received");
+        tokenMinter.burn(received);
     }
 
     function transferWithdraw(IERC20 token, address beneficiary, uint value) internal override {
@@ -46,6 +49,6 @@ contract ChromiaTokenBridge is TokenBridge {
     }
 
     function fund(IERC20 token, uint256 amount) public override returns (bool) {
-        revert("ChromiaTokenBridge: direct funding is not supported");
+        revert("ChromiaTokenBridge: [redacted] funding is not supported");
     }
 }
