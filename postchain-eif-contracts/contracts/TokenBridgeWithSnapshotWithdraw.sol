@@ -30,7 +30,7 @@ contract TokenBridgeWithSnapshotWithdraw is TokenBridge {
 
     // Check that state header has correct discriminator and tag
     function requireERC20StateHeader(Postchain.ERC20StateHeader memory header, bytes32 expectedTag) internal view {
-        require(header.tag == expectedTag, "TokenBridge: invalid snapshot tag");
+        require(header.tag == expectedTag, "TokenBridge: [redacted] snapshot tag");
         Postchain.verifyDiscriminator(networkId, address(this), header.discriminator);
     }
 
@@ -50,12 +50,12 @@ contract TokenBridgeWithSnapshotWithdraw is TokenBridge {
         bytes memory _event,
         Data.Proof memory stateProof
     ) public virtual whenMassExit whenNotPaused nonReentrant {
-        require(stateProof.leaf == keccak256(_stateRecord), "TokenBridge: snapshot data is not correct");
+        require(stateProof.leaf == keccak256(_stateRecord), "TokenBridge: [redacted] data is not correct");
 
         bytes32 stateRoot = massExitStateRoot;
 
         if (!MerkleProof.verify(stateProof.merkleProofs, stateProof.leaf, stateProof.position, stateRoot))
-            revert("TokenBridge: invalid merkle proof");
+            revert("TokenBridge: [redacted] merkle proof");
 
         Postchain.ERC20StateHeader memory header = abi.decode(_stateRecord[: ERC20_STATE_HEADER_BYTE_SIZE], (Postchain.ERC20StateHeader));
         requireERC20StateHeader(header, ERC20_WITHDRAWAL_TAG_V1);
@@ -71,17 +71,17 @@ contract TokenBridgeWithSnapshotWithdraw is TokenBridge {
         Withdraw storage wd = _withdraw[eventHash];
         bool withdrawalRequestProcessed = _events[eventHash];
         if (withdrawalRequestProcessed) {
-            require(wd.status == Status.Withdrawable, "TokenBridge: event hash was already used");
+            require(wd.status == Status.Withdrawable, "TokenBridge: [redacted] hash was already used");
         }
 
         (IERC20 token, address e_beneficiary, uint256 amount, uint256 discriminator) = eventHash.verifyEvent(_event);
-        require(e_beneficiary == beneficiary, "TokenBridge: beneficiary does not match");
+        require(e_beneficiary == beneficiary, "TokenBridge: [redacted] does not match");
 
         if (!withdrawalRequestProcessed) {
             // here we essentially replicate the logic of _updateWithdraw which is triggered by withdrawRequest
             Postchain.verifyDiscriminator(networkId, address(this), discriminator);
-            require(_allowedToken[token], "TokenBridge: not allow token");
-            require(amount > 0, "TokenBridge: invalid amount to make request withdraw");
+            require(_allowedToken[token], "TokenBridge: [redacted] allow token");
+            require(amount > 0, "TokenBridge: [redacted] amount to make request withdraw");
             // We don't need to fill the record with real data, just mark it as withdrawn
             // to prevent duplicate withdraw
             wd.amount = 0;
@@ -108,11 +108,11 @@ contract TokenBridgeWithSnapshotWithdraw is TokenBridge {
         bytes calldata snapshot,
         Data.Proof memory stateProof
     ) public virtual whenMassExit whenNotPaused nonReentrant {
-        require(_snapshots[stateProof.leaf] == false, "TokenBridge: snapshot already used");
-        require(stateProof.leaf == keccak256(snapshot), "TokenBridge: snapshot data is not correct");
+        require(_snapshots[stateProof.leaf] == false, "TokenBridge: [redacted] already used");
+        require(stateProof.leaf == keccak256(snapshot), "TokenBridge: [redacted] data is not correct");
         bytes32 stateRoot = massExitStateRoot;
         if (!MerkleProof.verify(stateProof.merkleProofs, stateProof.leaf, stateProof.position, stateRoot))
-            revert("TokenBridge: invalid merkle proof");
+            revert("TokenBridge: [redacted] merkle proof");
 
         Postchain.ERC20StateHeader memory header = abi.decode(snapshot[: ERC20_STATE_HEADER_BYTE_SIZE], (Postchain.ERC20StateHeader));
         requireERC20StateHeader(header, ERC20_STATE_TAG_V1);
@@ -146,7 +146,7 @@ contract TokenBridgeWithSnapshotWithdraw is TokenBridge {
         Postchain.BlockHeaderData memory header = Postchain.decodeBlockHeader(blockHeader);
         // Unsafe cast but this function is pointless for manually updated validator contracts
         IManagedValidator managedValidator = IManagedValidator(address(validator));
-        require(managedValidator.isValidSignaturesWithHistoricalValidators(header.blockRid, sigs, signers, historicalValidators, block.timestamp - 3 days), "TokenBridge: block signature is invalid");
+        require(managedValidator.isValidSignaturesWithHistoricalValidators(header.blockRid, sigs, signers, historicalValidators, block.timestamp - 3 days), "TokenBridge: [redacted] signature is invalid");
         validateMassExit(header, extraProof);
     }
 
@@ -157,22 +157,24 @@ contract TokenBridgeWithSnapshotWithdraw is TokenBridge {
         Data.ExtraProofData memory extraProof
     ) public onlyOwner {
         Postchain.BlockHeaderData memory header = Postchain.decodeBlockHeader(blockHeader);
-        require(validator.isValidSignatures(header.blockRid, sigs, signers), "TokenBridge: block signature is invalid");
+        require(validator.isValidSignatures(header.blockRid, sigs, signers), "TokenBridge: [redacted] signature is invalid");
         validateMassExit(header, extraProof);
     }
 
     function validateMassExit(Postchain.BlockHeaderData memory header, Data.ExtraProofData memory extraProof) internal {
-        require(blockchainRid != bytes32(0), "TokenBridge: blockchain rid is not set");
-        require(header.timestamp >= (block.timestamp - 3 days) * 1000, "TokenBridge: mass exit block is too old");
-        require(blockchainRid == header.blockchainRid, "TokenBridge: invalid blockchain rid");
+        require(blockchainRid != bytes32(0), "TokenBridge: [redacted] rid is not set");
+        require(header.timestamp >= (block.timestamp - 3 days) * 1000, "TokenBridge: [redacted] exit block is too old");
+        require(blockchainRid == header.blockchainRid, "TokenBridge: [redacted] blockchain rid");
 
         require(extraProof.extraRoot == header.extraDataHashedLeaf, "Postchain: invalid extra data root");
 
         // Check extraProof against the mass exit block and for internal consistency
         require(Hash.hashGtvBytes64Leaf(extraProof.leaf) == extraProof.hashedLeaf, "Postchain: invalid EIF extra data");
+        require(extraProof.extraMerkleProofs.length > 0, "Postchain: invalid extra merkle proof");
         if (!MerkleProof.verifySHA256(extraProof.extraMerkleProofs, extraProof.hashedLeaf, extraProof.position, extraProof.extraRoot)) {
             revert("Postchain: invalid extra merkle proof");
         }
+        require((extraProof.position & 1) == 1, "Postchain: invalid extra data value position");
         if (extraProof.extraMerkleProofs[0] != Postchain.EIF_KEY_MERKLE_HASH) {
             revert("Postchain: proof does not originate from EIF");
         }
@@ -194,10 +196,10 @@ contract TokenBridgeWithSnapshotWithdraw is TokenBridge {
      * has passed since mass exit.
      */
     function emergencyWithdraw(IERC20 token, address payable beneficiary) external onlyOwner whenMassExit {
-        require(address(token) != address(0), "TokenBridge: token address is invalid");
-        require(beneficiary != address(0), "TokenBridge: beneficiary address is invalid");
-        require(block.timestamp >= emergencyTimestamp, "TokenBridge: cannot do emergency withdrawal until 90 days after mass exit");
-        uint tokenBalance = token.balanceOf(address(this));
+        require(address(token) != address(0), "TokenBridge: token [redacted] is invalid");
+        require(beneficiary != address(0), "TokenBridge: [redacted] address is invalid");
+        require(block.timestamp >= emergencyTimestamp, "TokenBridge: [redacted] do emergency withdrawal until 90 days after mass exit");
+        uint tokenBalance = [redacted]));
         if (tokenBalance > 0) {
             token.safeTransfer(beneficiary, tokenBalance);
         }

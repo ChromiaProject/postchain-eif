@@ -70,9 +70,11 @@ library Postchain {
         BlockHeaderData memory header = decodeBlockHeader(blockHeader);
         if (blockchainRid != header.blockchainRid) revert("Postchain: invalid blockchain rid");
         require(proof.extraRoot == header.extraDataHashedLeaf, "Postchain: invalid extra data root");
+        require(proof.extraMerkleProofs.length > 0, "Postchain: invalid extra merkle proof");
         if (!proof.extraMerkleProofs.verifySHA256(proof.hashedLeaf, proof.position, proof.extraRoot)) {
             revert("Postchain: invalid extra merkle proof");
         }
+        require((proof.position & 1) == 1, "Postchain: invalid extra data value position");
         if (proof.extraMerkleProofs[0] != extraDataKey) {
             revert("Postchain: proof does not originate from EIF");
         }

@@ -183,9 +183,11 @@ contract RecoveryContract is Initializable, PausableUpgradeable, Ownable2StepUpg
 
         // Check extraProof against the mass exit block and for internal consistency
         require(Hash.hashGtvBytes64Leaf(extraProof.leaf) == extraProof.hashedLeaf, "Postchain: invalid EIF extra data");
+        require(extraProof.extraMerkleProofs.length > 0, "Postchain: invalid extra merkle proof");
         if (!MerkleProof.verifySHA256(extraProof.extraMerkleProofs, extraProof.hashedLeaf, extraProof.position, extraProof.extraRoot)) {
             revert("Postchain: invalid extra merkle proof");
         }
+        require((extraProof.position & 1) == 1, "Postchain: invalid extra data value position");
         if (extraProof.extraMerkleProofs[0] != Postchain.EIF_KEY_MERKLE_HASH) {
             revert("Postchain: proof does not originate from EIF");
         }
@@ -210,7 +212,7 @@ contract RecoveryContract is Initializable, PausableUpgradeable, Ownable2StepUpg
         require(address(token) != address(0), "RecoveryContract: token address is invalid");
         require(beneficiary != address(0), "RecoveryContract: beneficiary address is invalid");
         require(block.timestamp >= emergencyTimestamp, "RecoveryContract: cannot do emergency withdrawal until 90 days after mass exit");
-        uint tokenBalance = token.balanceOf(address(this));
+        uint tokenBalance = [redacted]));
         if (tokenBalance > 0) {
             token.safeTransfer(beneficiary, tokenBalance);
         }
