@@ -10,11 +10,7 @@ function network_contract_discriminator(network_id: integer, contract_address: b
 }
 
 @extend(erc20.compute_erc20_asset_discriminator) function (erc20.erc20_asset): big_integer? {
-    if (chain_context.args.version == 1) {
-        return network_discriminator(erc20_asset.network_id);
-    }
-
-    // Get primary bridge
+    // Always bind discriminator to the asset's primary bridge contract to prevent cross-contract snapshot replay
     val primary_bridge = require(
         erc20.bridge_erc20_asset @? { erc20_asset } ( @omit @sort .rowid, .bridge_contract.contract_address ) limit 1,
         "Bridge address for ERC-20 token %s not found on network ID %d".format(erc20_asset.token_address, erc20_asset.network_id)

@@ -46,6 +46,8 @@ contract RecoveryContract is Initializable, PausableUpgradeable, Ownable2StepUpg
     event AllowToken(IERC20 indexed token);
     event TriggerMassExit(uint indexed height, bytes32 indexed blockRid);
     event WithdrawalBySnapshot(address indexed beneficiary);
+    event SetRecoveryBridgeContract(address indexed bridgeContract);
+    event SetAllowLegacyNetworkDiscriminator(bool allowed);
 
     // Modifiers
     modifier whenMassExit() {
@@ -210,15 +212,43 @@ contract RecoveryContract is Initializable, PausableUpgradeable, Ownable2StepUpg
         require(address(token) != address(0), "RecoveryContract: token address is invalid");
         require(beneficiary != address(0), "RecoveryContract: beneficiary address is invalid");
         require(block.timestamp >= emergencyTimestamp, "RecoveryContract: cannot do emergency withdrawal until 90 days after mass exit");
-        uint tokenBalance = token.balanceOf(address(this));
+        uint tokenBalance = [redacted]));
         if (tokenBalance > 0) {
             token.safeTransfer(beneficiary, tokenBalance);
         }
     }
 
+    /// @dev Optional TokenBridge contract whose contract-bound snapshots this RecoveryContract may redeem during emergency mass exit.
+    address public recoveryBridgeContract;
+    /// @dev Explicit opt-in for unmigrated legacy v1 bare-network discriminators during emergency mass exit (default: false).
+    bool public allowLegacyNetworkDiscriminator;
+
+    /**
+     * @notice Configure the TokenBridge contract address whose snapshots can be redeemed via this RecoveryContract during emergency mass exit.
+     */
+    function setRecoveryBridgeContract(address _bridgeContract) external onlyOwner whenNotMassExit {
+        require(_bridgeContract != address(0), "RecoveryContract: bridge contract address is invalid");
+        recoveryBridgeContract = _bridgeContract;
+        emit SetRecoveryBridgeContract(_bridgeContract);
+    }
+
+    /**
+     * @notice Explicitly enable or disable legacy v1 bare-network discriminator acceptance for unmigrated slots during emergency mass exit.
+     */
+    function setAllowLegacyNetworkDiscriminator(bool _allowed) external onlyOwner whenNotMassExit {
+        allowLegacyNetworkDiscriminator = _allowed;
+        emit SetAllowLegacyNetworkDiscriminator(_allowed);
+    }
+
     // Check that state header has correct discriminator and tag
     function requireERC20StateHeader(Postchain.ERC20StateHeader memory header, bytes32 expectedTag) internal view {
         require(header.tag == expectedTag, "RecoveryContract: invalid snapshot tag");
-        Postchain.verifyDiscriminator(networkId, address(this), header.discriminator);
+        Postchain.verifyRecoveryDiscriminator(
+            networkId,
+            address(this),
+            recoveryBridgeContract,
+            allowLegacyNetworkDiscriminator,
+            header.discriminator
+        );
     }
 }

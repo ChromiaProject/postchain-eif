@@ -117,12 +117,35 @@ library Postchain {
     }
 
     function verifyDiscriminator(uint256 networkId, address contractAddress, uint256 discriminator) internal pure {
+        uint256 networkContractDiscriminator = (networkId << 160) + uint160(contractAddress);
+        require(
+            discriminator == networkContractDiscriminator,
+            "Postchain: Invalid discriminator. Please verify the network ID and bridge contract."
+        );
+    }
+
+    /**
+     * @dev Verifies a discriminator for emergency mass-exit recovery.
+     *      Accepts:
+     *        1. Discriminator bound to the RecoveryContract itself,
+     *        2. Discriminator bound to the explicitly configured TokenBridge contract (if set), or
+     *        3. Legacy bare networkId discriminator ONLY when explicitly enabled by governance for unmigrated v1 slots.
+     */
+    function verifyRecoveryDiscriminator(
+        uint256 networkId,
+        address recoveryContract,
+        address bridgeContract,
+        bool allowLegacyNetworkDiscriminator,
+        uint256 discriminator
+    ) internal pure {
         uint256 networkDiscriminator = networkId << 160;
-        uint256 networkContractDiscriminator = networkDiscriminator + uint160(contractAddress);
-
-        bool isValid = (discriminator == networkDiscriminator)
-            || (discriminator == networkContractDiscriminator);
-
-        require(isValid, "Postchain: Invalid discriminator. Please verify the network ID and bridge contract.");
+        uint256 recoveryDiscriminator = networkDiscriminator + uint160(recoveryContract);
+        bool isValid = (discriminator == recoveryDiscriminator)
+            || (bridgeContract != address(0) && discriminator == networkDiscriminator + uint160(bridgeContract))
+            || (allowLegacyNetworkDiscriminator && discriminator == networkDiscriminator);
+        require(
+            isValid,
+            "Postchain: Invalid discriminator. Please verify the network ID and bridge contract."
+        );
     }
 }

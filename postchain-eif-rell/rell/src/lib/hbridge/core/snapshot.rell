@@ -21,7 +21,7 @@ entity state_slot {
     type: state_slot_type;
     local: boolean;
     discriminator: big_integer; // binds slot to a specific (v1) network, or (v2) network and bridge contract address
-    index network_id, recipient_address, type, local;
+    index network_id, recipient_address, type, local, discriminator;
 }
 
 struct state_data {
