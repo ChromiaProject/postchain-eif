@@ -38,7 +38,7 @@ function timeout_submit_evm_transactions() {
     for (transaction in transactions) {
         log("Submit time for node %s expired for transaction %s, status changed to %s".format(
             transaction.processed_by, transaction.rowid, transaction_status.QUEUED));
-        update evm_submit_transaction @ { transaction.rowid } (status = transaction_status.QUEUED);
+        update_transaction_status(transaction.rowid.to_integer(), transaction_status.QUEUED);
     }
 }
 
